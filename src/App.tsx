@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, Route, Routes, useNavigate, useParams } from "react-router-dom";
-import { onAuthStateChanged, signInWithPopup, signOut, User } from "firebase/auth";
+import { Link, Route, Routes, useParams } from "react-router-dom";
+import { onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
+import type { User } from "firebase/auth";
 import { addDoc, collection, doc, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, deleteDoc, where } from "firebase/firestore";
-import { ArrowUpRight, Heart, Search, ShieldCheck, Sparkles, Menu, X, LogIn, LogOut, Plus, Trash2, Eye, EyeOff } from "lucide-react";
+import { ArrowUpRight, Heart, Search, ShieldCheck, Sparkles, Menu, X, LogIn, LogOut, Trash2, Eye, EyeOff } from "lucide-react";
 import { auth, db, googleProvider, OWNER_EMAIL } from "./firebase";
-import { CATEGORIES, money, Product } from "./types";
-
+import { CATEGORIES, money } from "./types";
+import type { Product } from "./types";
 type SiteContent = { heroHeading?: string; heroSubtitle?: string; heroImage?: string; announcement?: string; announcementVisible?: boolean };
 function App() {
   const [user, setUser] = useState<User|null>(null);
