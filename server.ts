@@ -26,15 +26,17 @@ app.post("/api/uploads",ownerOnly,upload.single("image"),async(req,res)=>{
   if(!req.file)return res.status(400).send("Image required");
   const detected=await fileTypeFromBuffer(req.file.buffer);
   if(!detected||!["image/jpeg","image/png","image/webp"].includes(detected.mime))return res.status(415).send("Only verified JPG, PNG or WebP images are accepted");
-  const filename=`${randomUUID()}.${detected.ext}`;
+  const extension=String(detected.ext);
+  const filename=`${randomUUID()}.${extension}`;
   const fs=await import("node:fs/promises");
   await fs.writeFile(path.join(uploadDir,filename),req.file.buffer,{flag:"wx"});
   res.status(201).json({filename,url:`/uploads/${filename}`});
 });
 app.delete("/api/uploads/:filename",ownerOnly,async(req,res)=>{
-  const name=req.params.filename;
+  const name=String(req.params.filename ?? "");
   if(!/^[0-9a-f-]{36}\.(jpg|png|webp)$/.test(name))return res.status(400).send("Invalid filename");
   try{await unlink(path.join(uploadDir,name));res.status(204).end()}catch{return res.status(404).send("File not found")}
 });
 app.use("/uploads",express.static(uploadDir,{dotfiles:"deny",index:false,fallthrough:false,maxAge:"1d"}));
+app.get("/api/health",(_req,res)=>res.status(200).json({ok:true,service:"vibestic-api"}));
 app.listen(Number(process.env.PORT||8787),()=>console.log("VIBESTIC API listening"));

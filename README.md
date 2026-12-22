@@ -32,3 +32,6 @@ This is a runnable foundation, not a finished production deployment. The public 
 
 ## Build
 `npm run build`
+
+## Render API deployment
+Create a Render Web Service from this repository. Build command: `npm install`. Start command: `npm run server`. Add a Secret File named `firebase-service-account.json` and set `GOOGLE_APPLICATION_CREDENTIALS` to `/etc/secrets/firebase-service-account.json`. The API listens on Render's `PORT` environment variable. For frontend hosting, create a separate Render Static Site with build command `npm install && npm run build` and publish directory `dist`.
