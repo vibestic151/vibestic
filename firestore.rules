@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function owner() {
+      return signedIn() && request.auth.token.email == 'vibestic151@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    function validText(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+
+    match /admins/{uid} { allow read, write: if false; }
+
+    match /products/{id} {
+      allow read: if (resource.data.published == true && resource.data.visible != false) || owner();
+      allow create, update, delete: if owner();
+      match /reviews/{reviewId} {
+        allow read: if true;
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['uid','displayName','rating','body','createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+          && validText(request.resource.data.body, 1200)
+          && validText(request.resource.data.displayName, 80);
+        allow update, delete: if owner() || (signedIn() && resource.data.uid == request.auth.uid);
+      }
+    }
+    match /collection2Products/{id} {
+      allow read: if (resource.data.published == true && resource.data.visible != false) || owner();
+      allow create, update, delete: if owner();
+    }
+    match /storeCollections/{id} {
+      allow read: if resource.data.published == true && resource.data.visible != false || owner();
+      allow write: if owner();
+    }
+    match /siteContent/{id} {
+      allow read: if true;
+      allow write: if owner();
+    }
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || owner());
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['displayName','phone','email'])
+        && (!('phone' in request.resource.data) || request.resource.data.phone is string && request.resource.data.phone.size() <= 20);
+      allow delete: if owner();
+      match /wishlist/{productId} {
+        allow read, write: if signedIn() && request.auth.uid == uid;
+      }
+    }
+    match /contactMessages/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name','email','message','createdAt','status'])
+        && validText(request.resource.data.name, 100)
+        && validText(request.resource.data.email, 254)
+        && request.resource.data.email.matches('.*@.*')
+        && validText(request.resource.data.message, 3000)
+        && request.resource.data.status == 'open';
+      allow read, update, delete: if owner();
+    }
+    match /newsletter/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['email','createdAt'])
+        && validText(request.resource.data.email,254)
+        && request.resource.data.email.matches('.*@.*');
+      allow read, update, delete: if owner();
+    }
+  }
+}

@@ -1,0 +1,1 @@
+export default { content: ["./index.html", "./src/**/*.{ts,tsx}"], theme: { extend: { colors: { ink:"#111113", paper:"#F8F8F6", electric:"#1D4ED8", lime:"#BEF264" }, fontFamily: { display:["Bricolage Grotesque","sans-serif"], body:["DM Sans","sans-serif"], mono:["JetBrains Mono","monospace"] } } }, plugins: [] };
